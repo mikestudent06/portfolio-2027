@@ -15,6 +15,8 @@ Sites vitrines, applications web et mobiles, e-commerce — pensés pour convert
 ## Pages
 - / expérience 3D (bureau + blog sur les livres)
 - /a-propos
+- /competences (constellation 3D des compétences : IA générative, full-stack, mobile, données, DevOps)
+- /cv (CV lisible en 3D + PDF : /cv/michel-mouhani-cv.pdf)
 - /projets
 - /services
 - /contact

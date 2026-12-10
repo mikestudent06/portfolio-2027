@@ -182,10 +182,6 @@ export const liens: SocialLink[] = [
   },
   { label: "GitHub", url: "https://github.com/mikestudent06" },
   { label: "X", url: "https://x.com/MouhaniMic44729" },
-  {
-    label: "Ancien portfolio",
-    url: "https://michelmouhani.apkaid.com/",
-  },
 ];
 
 export const sameAs = [
@@ -193,7 +189,6 @@ export const sameAs = [
   "https://www.linkedin.com/in/michel-mouhani-b563b1262",
   "https://x.com/MouhaniMic44729",
   "https://apkaid.com/",
-  "https://michelmouhani.apkaid.com/",
 ];
 
 export const services = [
@@ -635,7 +630,9 @@ export const temoignage = {
 export const nav = [
   { href: "/", label: "Expérience" },
   { href: "/a-propos", label: "À propos" },
+  { href: "/competences", label: "Compétences" },
   { href: "/projets", label: "Projets" },
+  { href: "/cv", label: "CV" },
   { href: "/services", label: "Services" },
   { href: "/contact", label: "Contact" },
 ] as const;

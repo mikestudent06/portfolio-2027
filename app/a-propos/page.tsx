@@ -40,6 +40,11 @@ export default function AboutPage() {
 
       <section aria-labelledby="skills-title" className="skill-groups">
         <h2 id="skills-title">Compétences</h2>
+        <p>
+          <Link className="text-link" href="/competences">
+            Explorer toutes les compétences en 3D, dont l’IA générative →
+          </Link>
+        </p>
         {Object.entries(skills).map(([group, items]) => (
           <div key={group}>
             <h3>
