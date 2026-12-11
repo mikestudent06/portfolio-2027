@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import { AmbientAudio } from "@/components/site/AmbientAudio";
+import { Guide } from "@/components/site/Guide";
 import { SkipLink } from "@/components/site/SkipLink";
 import { personJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { rootMetadata } from "@/lib/seo";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         <AmbientAudio />
         {children}
+        <Guide />
       </body>
     </html>
   );

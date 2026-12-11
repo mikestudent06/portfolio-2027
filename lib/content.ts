@@ -64,6 +64,9 @@ export const copy = {
   blogKicker: "Blog",
   loaderReady: "Le bureau est prêt.",
   loaderWait: "Préparation du bureau…",
+  outroTitre: "Et maintenant, le détail.",
+  outro: "Parcours, compétences, services, CV et contact : tout est juste en dessous.",
+  outroCta: "Continuer la visite ↓",
   enter: "Entrer",
   again: "Revenir",
 } as const;
@@ -195,27 +198,51 @@ export const services = [
   {
     slug: "sites-vitrines",
     titre: "Sites vitrines",
+    icone: "site",
     description:
       "Sites professionnels, rapides et optimisés SEO — pour présenter une marque et générer des contacts qualifiés.",
+    inclus: ["Design sur mesure, mobile d’abord", "SEO local et fiche Google", "Formulaire de contact et suivi"],
   },
   {
     slug: "applications-web",
     titre: "Applications web",
+    icone: "app",
     description:
       "Plateformes SaaS, outils métier et systèmes de gestion : performants, maintenables, avec une UX soignée de bout en bout.",
+    inclus: ["Comptes, rôles et permissions", "Tableaux de bord et exports", "API documentée et testée"],
   },
   {
     slug: "applications-mobiles",
     titre: "Applications mobiles",
+    icone: "mobile",
     description:
       "Apps iOS et Android en React Native : une base de code, une expérience native, des délais maîtrisés.",
+    inclus: ["iOS et Android en une base de code", "Mode hors ligne et synchronisation", "Publication sur les stores"],
   },
   {
     slug: "ecommerce",
     titre: "E-commerce",
+    icone: "shop",
     description:
       "Boutiques en ligne avec catalogue, panier, paiement et back-office — pensées pour convertir et évoluer avec l’activité.",
+    inclus: ["Catalogue, panier et paiement", "Back-office simple à prendre en main", "Suivi des commandes"],
   },
+  {
+    slug: "integration-ia",
+    titre: "Intégration IA",
+    icone: "ia",
+    description:
+      "Assistants, recherche dans vos documents et automatisations, branchés sur vos outils — avec des garde-fous.",
+    inclus: ["Assistant sur vos documents (RAG)", "Chat ou voix connecté à vos données", "Validation humaine des actions sensibles"],
+  },
+] as const;
+
+export const processus = [
+  { titre: "Brief", texte: "On clarifie l’objectif, le public et ce qui compte vraiment." },
+  { titre: "Maquette", texte: "Un prototype cliquable pour valider avant d’écrire le code." },
+  { titre: "Développement", texte: "Des versions régulières que vous testez au fur et à mesure." },
+  { titre: "Mise en ligne", texte: "Déploiement, nom de domaine, SEO et mesure d’audience." },
+  { titre: "Suivi", texte: "Corrections, évolutions et conseils après le lancement." },
 ] as const;
 
 export const valeurs = [
@@ -627,15 +654,18 @@ export const temoignage = {
   role: "CEO, Ginov",
 } as const;
 
-export const nav = [
-  { href: "/", label: "Expérience" },
-  { href: "/a-propos", label: "À propos" },
-  { href: "/competences", label: "Compétences" },
-  { href: "/projets", label: "Projets" },
-  { href: "/cv", label: "CV" },
-  { href: "/services", label: "Services" },
-  { href: "/contact", label: "Contact" },
+/** Sections of the home page, in order. Used by the guide globe and the old-URL redirects. */
+export const sections = [
+  { id: "accueil", label: "Le bureau 3D", hint: "La visite immersive" },
+  { id: "a-propos", label: "À propos", hint: "Parcours et témoignage" },
+  { id: "competences", label: "Compétences", hint: "Constellation 3D et projets IA" },
+  { id: "projets", label: "Projets", hint: "Sites, apps et plateformes" },
+  { id: "services", label: "Services", hint: "Offre et méthode" },
+  { id: "cv", label: "CV", hint: "À lire en 3D ou en PDF" },
+  { id: "contact", label: "Contact", hint: "Écrire ou appeler" },
 ] as const;
+
+export type SectionId = (typeof sections)[number]["id"];
 
 export const featuredProjects = projets.filter((project) => project.featured);
 
@@ -648,7 +678,7 @@ export const seo = {
     "Michel Mouhani — Développeur & Apkaid Solution à Pointe-Noire",
   titleTemplate: "%s · Michel Mouhani",
   description:
-    "Michel Mouhani, développeur et fondateur d’Apkaid Solution à Pointe-Noire. Sites vitrines, applications web et mobiles, e-commerce — conçus pour convertir et être trouvés.",
+    "Michel Mouhani, développeur full-stack et IA, fondateur d’Apkaid Solution à Pointe-Noire. Sites vitrines, applications web et mobiles, e-commerce et intégration IA. Compétences, projets, services et CV à découvrir en 3D.",
   keywords: [
     "développeur web Congo Brazzaville",
     "création site web Pointe-Noire",

@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
 import { copy, featuredProjects, notes, type Note, type Project } from "@/lib/content";
 import { paintCity, paintTerrace } from "@/components/experience/outdoor";
+import { scrollToSection } from "@/components/experience/goto";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -94,14 +95,24 @@ function mountWithoutWebGL(): () => void {
     enter.style.opacity = "1";
     enter.style.visibility = "visible";
   }
+  let entered = false;
   const onEnter = () => {
+    entered = true;
     gsap.to("#loader", { autoAlpha: 0, duration: 0.6, ease: "power2.inOut" });
     gsap.to(".panel", { autoAlpha: 1, y: 0, x: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" });
   };
+  const onGoto = (event: Event) => {
+    if (!entered) onEnter();
+    scrollToSection((event as CustomEvent<string>).detail, true);
+  };
   enter?.addEventListener("click", onEnter);
+  window.addEventListener("mm:goto", onGoto);
   enter?.focus({ preventScroll: true });
+  const hash = location.hash.slice(1);
+  if (hash && document.getElementById(hash)) onGoto(new CustomEvent("mm:goto", { detail: hash }));
   return () => {
     enter?.removeEventListener("click", onEnter);
+    window.removeEventListener("mm:goto", onGoto);
     document.documentElement.classList.remove("experience-static");
     root?.classList.remove("is-static");
   };
@@ -134,6 +145,8 @@ export function mountExperience(): () => void {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // A deep link such as /#services opens the visit straight at that section.
+  const initialHash = location.hash.slice(1);
   window.scrollTo(0, 0);
   document.documentElement.style.overflow = "hidden";
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -1582,7 +1595,7 @@ export function mountExperience(): () => void {
     .to("#cue", { autoAlpha: 0, duration: 0.2 }, 3.6)
     .fromTo("#projects", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 4.25)
     .to("#projects", { autoAlpha: 0, duration: 0.25 }, 8.35)
-    .fromTo("#contact", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 9.4);
+    .fromTo("#outro", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 9.4);
 
   tl.to("#scan", { opacity: 0.9, duration: 0.5, ease: "power2.in" }, 3.5)
     .to("#flash-cool", { opacity: 1, duration: 0.14, ease: "power2.in" }, 3.86)
@@ -1599,12 +1612,12 @@ export function mountExperience(): () => void {
     [3.0, "À propos"],
     [4.0, "Dans l’écran"],
     [8.8, "Les projets"],
-    [99, "Contact"],
+    [99, "La suite"],
   ];
   let lastChapter = "";
   function updateChapter() {
     const t = tl.time();
-    const c = chapters.find(([lim]) => t < lim)?.[1] ?? "Contact";
+    const c = chapters.find(([lim]) => t < lim)?.[1] ?? "La suite";
     if (c !== lastChapter) {
       $("where").textContent = c;
       lastChapter = c;
@@ -1660,9 +1673,26 @@ export function mountExperience(): () => void {
   let headYaw = 0;
   let raf = 0;
   let running = true;
+  let started = false;
+  // Stop rendering once the visitor has scrolled past the 3D track into the sections below.
+  let inView = true;
+  const trackObserver = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    document.documentElement.classList.toggle("past-3d", !inView);
+    if (inView && running && started && !raf) raf = requestAnimationFrame(tick);
+  });
+  trackObserver.observe($("scroll"));
+  cleanups.push(() => {
+    trackObserver.disconnect();
+    document.documentElement.classList.remove("past-3d");
+  });
 
   function tick() {
     if (!running) return;
+    if (!inView) {
+      raf = 0;
+      return;
+    }
     const t = (performance.now() - startedAt) / 1000;
     const k = reduceMotion ? 1 : 0.06;
     mouse.sx += (mouse.x - mouse.sx) * k;
@@ -1842,12 +1872,16 @@ export function mountExperience(): () => void {
     } catch {
       /* canvas text can wait for the first frame */
     }
+    started = true;
     raf = requestAnimationFrame(tick);
     gsap.to("#load-bar", {
       width: "100%",
       duration: 0.4,
       ease: "power2.out",
-      onComplete: revealEnter,
+      onComplete: () => {
+        revealEnter();
+        if (initialHash && document.getElementById(initialHash)) goTo(initialHash);
+      },
     });
   }).catch(revealEnter);
 
@@ -1855,7 +1889,11 @@ export function mountExperience(): () => void {
     disposed = true;
   });
 
+  let entered = false;
   const onEnter = () => {
+    if (entered) return;
+    entered = true;
+    window.dispatchEvent(new Event("mm:entered"));
     document.documentElement.style.overflow = "";
     ScrollTrigger.refresh();
     gsap.to("#loader", { autoAlpha: 0, duration: 0.7, ease: "power2.inOut" });
@@ -1869,6 +1907,15 @@ export function mountExperience(): () => void {
   };
   $("enter").addEventListener("click", onEnter);
   cleanups.push(() => $("enter").removeEventListener("click", onEnter));
+
+  function goTo(id: string) {
+    if (!entered) onEnter();
+    // Let the loader release the page before measuring where to scroll.
+    requestAnimationFrame(() => scrollToSection(id, reduceMotion));
+  }
+  const onGoto = (event: Event) => goTo((event as CustomEvent<string>).detail);
+  window.addEventListener("mm:goto", onGoto);
+  cleanups.push(() => window.removeEventListener("mm:goto", onGoto));
 
   const dispose = () => {
     running = false;

@@ -56,7 +56,28 @@ export function Reveal({ children, className }: { children: React.ReactNode; cla
           });
         });
       }, host);
-      revert = () => ctx.revert();
+      // Lazy 3D stages change the page height: keep trigger positions fresh.
+      let refreshTimer = 0;
+      const ro = new ResizeObserver(() => {
+        clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+      });
+      ro.observe(host);
+      // After a jump from the guide, show at once whatever is on (or above) screen.
+      const onJump = () => {
+        const shown = gsap.utils
+          .toArray<HTMLElement>("[data-reveal]", host)
+          .filter((el) => el.getBoundingClientRect().top < innerHeight && getComputedStyle(el).visibility === "hidden");
+        if (shown.length) gsap.to(shown, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.04, overwrite: true });
+        ScrollTrigger.refresh();
+      };
+      window.addEventListener("mm:jumped", onJump);
+      revert = () => {
+        ro.disconnect();
+        clearTimeout(refreshTimer);
+        window.removeEventListener("mm:jumped", onJump);
+        ctx.revert();
+      };
     })();
 
     return () => {

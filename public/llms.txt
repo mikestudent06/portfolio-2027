@@ -13,10 +13,8 @@ Intervient aussi via Ginov (France).
 Sites vitrines, applications web et mobiles, e-commerce — pensés pour convertir et être trouvés.
 
 ## Pages
-- / expérience 3D (bureau + blog sur les livres)
-- /a-propos
-- /competences (constellation 3D des compétences : IA générative, full-stack, mobile, données, DevOps)
-- /cv (CV lisible en 3D + PDF : /cv/michel-mouhani-cv.pdf)
-- /projets
-- /services
-- /contact
+Tout le site tient sur une page, ouverte par une visite 3D (bureau, écran, projets).
+Sections : /#a-propos, /#competences (constellation 3D : IA générative, full-stack, mobile, données, DevOps),
+/#projets, /#services, /#cv (CV lisible en 3D), /#contact.
+- CV en PDF : /cv/michel-mouhani-cv.pdf
+- Fiches projet : /projets/<slug> (ex. /projets/kolingua)

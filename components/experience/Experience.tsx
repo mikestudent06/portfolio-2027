@@ -2,12 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import {
-  copy,
-  featuredProjects,
-  liens,
-  person,
-} from "@/lib/content";
+import { copy, featuredProjects, person } from "@/lib/content";
 import { mountExperience } from "@/components/experience/engine";
 import { ProjectPortal } from "@/components/experience/ProjectPortal";
 import { NotePortal } from "@/components/experience/NotePortal";
@@ -117,19 +112,16 @@ export function Experience() {
         </div>
       </section>
 
-      <section className="panel" id="contact" aria-label="Contact">
-        <h2>{copy.contactTitre}</h2>
-        <p id="contact-text">{copy.contact}</p>
-        <a className="mail" id="mail" href={`mailto:${person.email}`}>
-          {person.email}
-        </a>
-        <div className="links" id="links">
-          {liens.map((link) => (
-            <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
-              {link.label}
-            </a>
-          ))}
-        </div>
+      <section className="panel" id="outro" aria-label="La suite de la visite">
+        <h2>{copy.outroTitre}</h2>
+        <p id="contact-text">{copy.outro}</p>
+        <button
+          type="button"
+          className="mail"
+          onClick={() => window.dispatchEvent(new CustomEvent("mm:goto", { detail: "a-propos" }))}
+        >
+          {copy.outroCta}
+        </button>
         <button className="again" id="again" type="button">
           {copy.again}
         </button>

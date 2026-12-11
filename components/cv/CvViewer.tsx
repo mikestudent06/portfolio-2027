@@ -18,7 +18,7 @@ export function CvViewer({ pdf }: { pdf: string }) {
     let cancelled = false;
     let api: PaperApi | null = null;
 
-    (async () => {
+    const start = async () => {
       const { mountPaper } = await import("@/components/cv/paper");
       if (cancelled) return;
       api = await mountPaper(host, {
@@ -33,10 +33,22 @@ export function CvViewer({ pdf }: { pdf: string }) {
       }
       apiRef.current = api;
       if (!api) setStatus("fallback");
-    })();
+    };
+
+    // Load the 3D reader only when the stage gets close to the viewport.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        void start();
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(host);
 
     return () => {
       cancelled = true;
+      io.disconnect();
       api?.dispose();
       apiRef.current = null;
     };
@@ -84,7 +96,8 @@ export function CvViewer({ pdf }: { pdf: string }) {
             width={1240}
             height={1754}
             alt={`CV de Michel Mouhani, page ${page + 1}`}
-            fetchPriority="high"
+            loading="lazy"
+            decoding="async"
           />
         )}
       </div>

@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  // The old standalone pages now live as sections of the home page.
+  async redirects() {
+    return ["a-propos", "competences", "projets", "services", "cv", "contact"].map((id) => ({
+      source: `/${id}`,
+      destination: `/#${id}`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

@@ -34,12 +34,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
 
   return (
-    <PageShell current="/projets">
+    <PageShell>
       <JsonLd
         data={[
           breadcrumbJsonLd([
             { name: "Accueil", path: "/" },
-            { name: "Projets", path: "/projets" },
             { name: project.titre, path: `/projets/${project.slug}` },
           ]),
           projectJsonLd(project),
@@ -62,7 +61,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             {project.lienLabel ?? "Voir le projet en ligne"}
           </a>
         ) : null}
-        <Link className="btn ghost" href="/contact">
+        <Link className="btn ghost" href="/#contact">
           Discuter d’un projet similaire
         </Link>
       </div>
